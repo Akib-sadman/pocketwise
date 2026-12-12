@@ -54,11 +54,27 @@ The database is saved in `backend/.local-data`, so your changes are still there 
 | `npm` is not recognized | Install Node.js, then open a new terminal |
 | The page loads but sign-in fails | The API is not running. Start everything with `npm run app` |
 | Port 3000 or 5000 is already in use | Close the other program using it, or stop an older copy of this app |
-| The sample data looks broken | Stop the API, run `npm run reset-local-db`, then `npm run dev` again |
+| "Can't reach the Pocketwise server" | The API is not running. Start everything with `npm run app` |
+| Receipt upload says processing is unavailable | `OCR_SPACE_API_KEY` is missing from `.env` or not loaded yet. Add it (see Optional features) and restart the app |
+| The sample data looks broken | Stop the app, run `npm run reset-local-db`, then `npm run app` again |
 
 ## Optional features
 
-Receipt scanning, the AI assistant and email need outside services and their keys. They are off by default and the rest of the app works without them. To use them, or to run against Supabase, copy `.env.example` to `.env`, fill in the values and start the API with `npm run dev:remote`.
+Receipt scanning, the AI assistant and email need outside services and their keys. They are off by default and the rest of the app works without them.
+
+To turn them on for the local setup, create a file named `.env` in this folder (next to `package.json`) with the keys you have, then restart with `npm run app`:
+
+```
+OCR_SPACE_API_KEY=your-ocr-space-key     # receipt scanning (https://ocr.space/ocrapi)
+GROQ_API_KEY=your-groq-key               # AI assistant
+GEMINI_API_KEY=your-gemini-key           # AI assistant (optional second provider)
+```
+
+- Put real keys only in `.env`. It is listed in `.gitignore`, so it is never committed. `.env.example` is committed and must keep placeholder values only.
+- Keys are read when the API starts, so restart the app after changing `.env`.
+- In the local setup, scanned receipt images are saved in `backend/.local-data/receipts` and are deleted by `npm run reset-local-db` together with the database.
+
+To run against a hosted Supabase database and storage instead, copy `.env.example` to `.env`, fill in all the values and start the API with `npm run dev:remote`.
 
 ## Project layout
 
