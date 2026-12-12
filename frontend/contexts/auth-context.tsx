@@ -7,6 +7,18 @@ import { sessionAuthState } from "@/lib/axios-defaults"
 import { toast } from "@/hooks/use-toast"
 import { API_BASE } from "@/lib/api-base"
 
+export const SERVER_UNREACHABLE_MESSAGE =
+  "Can't reach the Pocketwise server. Make sure the API is running (npm run app), then try again."
+
+// The API's own errors carry a message to show. With no response at all, or a 5xx without that message (the
+// web app's /api proxy answers 500 when the API is not running), the server is unreachable, not the input wrong.
+export function authErrorMessage(error: any, fallback: string): string {
+  const serverMessage = error?.response?.data?.error?.message
+  if (serverMessage) return serverMessage
+  if (!error?.response || error.response.status >= 500) return SERVER_UNREACHABLE_MESSAGE
+  return fallback
+}
+
 export interface User {
   id: string
   email: string
@@ -126,8 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { success: true }
     } catch (error: any) {
       if (!error?.response) console.error("Unexpected error during login:", error)
-      const message = error?.response?.data?.error?.message || 'Login failed.'
-      return { success: false, error: message }
+      return { success: false, error: authErrorMessage(error, 'Login failed.') }
     }
   }
 
@@ -140,8 +151,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return { success: true }
     } catch (error: any) {
       if (!error?.response) console.error("Unexpected error during registration:", error)
-      const message = error?.response?.data?.error?.message || 'Registration failed.'
-      return { success: false, error: message }
+      return { success: false, error: authErrorMessage(error, 'Registration failed.') }
     }
   }
 

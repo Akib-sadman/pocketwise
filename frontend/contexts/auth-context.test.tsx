@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { AuthProvider, useAuth } from './auth-context'
+import { AuthProvider, useAuth, authErrorMessage, SERVER_UNREACHABLE_MESSAGE } from './auth-context'
 
 const mockAxios = vi.hoisted(() => ({
   get: vi.fn(),
@@ -117,6 +117,27 @@ describe('login', () => {
     await waitFor(() => expect(loginResult).toBeDefined())
     expect(loginResult).toEqual({ success: false, error: 'Invalid email or password.' })
     expect(screen.getByTestId('authed')).toHaveTextContent('false')
+  })
+})
+
+describe('authErrorMessage', () => {
+  it('prefers the message the API sent', () => {
+    const error = { response: { status: 400, data: { error: { message: 'Invalid email or password.' } } } }
+    expect(authErrorMessage(error, 'Login failed.')).toBe('Invalid email or password.')
+  })
+
+  it('reports the server as unreachable when there is no response', () => {
+    expect(authErrorMessage(new Error('Network Error'), 'Login failed.')).toBe(SERVER_UNREACHABLE_MESSAGE)
+  })
+
+  it('reports the server as unreachable for a 5xx without an API message (proxy cannot reach the API)', () => {
+    expect(authErrorMessage({ response: { status: 500, data: 'Internal Server Error' } }, 'Login failed.')).toBe(
+      SERVER_UNREACHABLE_MESSAGE
+    )
+  })
+
+  it('falls back to the generic message for other failures', () => {
+    expect(authErrorMessage({ response: { status: 400, data: {} } }, 'Registration failed.')).toBe('Registration failed.')
   })
 })
 
