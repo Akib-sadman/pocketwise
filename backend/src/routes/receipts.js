@@ -15,7 +15,7 @@ import {
   ReceiptInUseError,
 } from '../services/receiptsService.js'
 import { getReceiptById, listReceipts } from '../repositories/receipts.js'
-import { getSignedUrl } from '../lib/receiptStorage.js'
+import { getSignedUrl, useLocalStorage, localFileFor } from '../lib/receiptStorage.js'
 import { listReceiptsQuerySchema } from '../schemas/receipt.js'
 import { createExpenseSchema } from '../schemas/expense.js'
 
@@ -79,6 +79,17 @@ router.get('/', requireAuth, validateQuery(listReceiptsQuerySchema), async (req,
   } catch (err) {
     next(err)
   }
+})
+
+// Local mode only (no Supabase storage): serves a stored receipt image to the user who uploaded it.
+router.get('/local-image/:userId/:file', requireAuth, (req, res) => {
+  if (!useLocalStorage || req.params.userId !== req.user.id) return respondError(req, res, 404, 'Receipt not found')
+  const file = localFileFor(`${req.params.userId}/${req.params.file}`)
+  if (!file) return respondError(req, res, 404, 'Receipt not found')
+  res.set('Cache-Control', 'private, no-store')
+  res.sendFile(file, { dotfiles: 'allow' }, (err) => {
+    if (err && !res.headersSent) respondError(req, res, 404, 'Receipt not found')
+  })
 })
 
 router.get('/:id', requireAuth, async (req, res, next) => {
