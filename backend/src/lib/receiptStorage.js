@@ -7,7 +7,9 @@ import { env } from '../config/env.js'
 // Without Supabase settings (the local `npm run dev` / `npm run app` setup), receipt images are kept on disk
 // next to the local database and served back through GET /api/v1/receipts/local-image/<userId>/<file>.
 export const useLocalStorage = !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY
-export const LOCAL_RECEIPTS_DIR = nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '..', '..', '.local-data', 'receipts')
+export const LOCAL_RECEIPTS_DIR =
+  process.env.LOCAL_RECEIPTS_DIR ||
+  nodePath.resolve(nodePath.dirname(fileURLToPath(import.meta.url)), '..', '..', '.local-data', 'receipts')
 const LOCAL_PATH_PATTERN = /^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/i
 const dirnameOf = (file) => nodePath.dirname(file)
 
