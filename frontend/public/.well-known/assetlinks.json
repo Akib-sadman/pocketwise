@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.nice.finance",
+      "sha256_cert_fingerprints": [
+        "30:3C:C4:D3:30:BB:87:E5:EF:46:5C:1C:5B:EC:AF:16:BF:04:42:53:89:0B:F7:2A:A0:7A:BC:48:88:7D:43:AA"
+      ]
+    }
+  }
+]
