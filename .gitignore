@@ -1,0 +1,22 @@
+node_modules/
+.next/
+out/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+
+# secrets and local settings
+.env
+.env.local
+.env.*.local
+
+# local database created by npm run dev
+backend/.local-data/
+
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

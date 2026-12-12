@@ -1,0 +1,51 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.5.8",
+    "@sentry/node": "^10.75.0",
+    "@supabase/supabase-js": "^2.116.0",
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.0",
+    "file-type": "^22.1.1",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.3.0",
+    "otplib": "^13.5.0",
+    "papaparse": "^5.7.0",
+    "pdfkit": "^0.20.2",
+    "pg": "^8.23.0",
+    "qrcode": "^1.5.4",
+    "swagger-ui-express": "^5.0.1",
+    "yaml": "^2.9.0",
+    "zod": "^4.5.4"
+  },
+  "name": "pocketwise",
+  "version": "1.0.0",
+  "main": "backend/server.js",
+  "scripts": {
+    "app": "node backend/scripts/start-all.js",
+    "dev": "node backend/scripts/local-server.js",
+    "dev:remote": "node backend/server.js",
+    "start": "node backend/server.js",
+    "test": "vitest run",
+    "migrate": "node backend/scripts/migrate.js",
+    "reset-local-db": "node -e \"require('fs').rmSync('backend/.local-data',{recursive:true,force:true});console.log('Local database cleared')\"",
+    "rebuild": "node backend/scripts/start-all.js --rebuild"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Pocketwise: a personal and family finance manager",
+  "devDependencies": {
+    "supertest": "^7.2.2",
+    "vitest": "^5.0.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}
