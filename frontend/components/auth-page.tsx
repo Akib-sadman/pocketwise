@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import GoogleSignInButton, { GOOGLE_SIGN_IN_CONFIGURED, GoogleLogo } from "./google-sign-in-button"
-import { useAuth } from "../contexts/auth-context"
+import { useAuth, SERVER_UNREACHABLE_MESSAGE } from "../contexts/auth-context"
 import { useTheme } from "../contexts/theme-context"
 import {
   NEU_BG,
@@ -395,7 +395,12 @@ export default function AuthPage() {
               try {
                 const res = await login(SAMPLE_PROFILE_EMAIL, SAMPLE_PROFILE_PASSWORD)
                 if (res.twoFactorChallenge) setChallenge(res.twoFactorChallenge)
-                else if (!res.success) setError("The sample profile is not set up. Start the API with npm run dev to create it.")
+                else if (!res.success)
+                  setError(
+                    res.error === SERVER_UNREACHABLE_MESSAGE
+                      ? res.error
+                      : "The sample profile is not set up. Restart the app with npm run app to create it."
+                  )
               } finally {
                 setIsLoading(false)
               }
