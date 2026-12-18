@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import GoogleSignInButton from "./google-sign-in-button"
+import GoogleSignInButton, { GOOGLE_SIGN_IN_CONFIGURED, GoogleLogo } from "./google-sign-in-button"
 import { useAuth, SERVER_UNREACHABLE_MESSAGE } from "../contexts/auth-context"
 import { useTheme } from "../contexts/theme-context"
 import {
@@ -347,13 +347,25 @@ export default function AuthPage() {
           </Button>
         </form>
 
-        {process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID && (
-          <div className="mt-5 space-y-4">
-            <div className={`flex items-center gap-3 text-xs ${NEU_TEXT_MUTED}`}>
-              <span className="h-px flex-1 bg-current opacity-20" />
-              or
-              <span className="h-px flex-1 bg-current opacity-20" />
-            </div>
+        <div className="mt-5 space-y-4">
+          <div className={`flex items-center gap-3 text-xs ${NEU_TEXT_MUTED}`}>
+            <span className="h-px flex-1 bg-current opacity-20" />
+            or
+            <span className="h-px flex-1 bg-current opacity-20" />
+          </div>
+          {/* Without NEXT_PUBLIC_GOOGLE_CLIENT_ID, Google's own button cannot load, so a look-alike explains instead. */}
+          {!GOOGLE_SIGN_IN_CONFIGURED ? (
+            <Button
+              type="button"
+              variant="ghost"
+              className={`w-full h-12 rounded-round border-0 gap-3 ${NEU_BG} ${NEU_BG_HOVER} ${NEU_RAISED} ${NEU_TEXT_HEADING} font-medium`}
+              disabled={isLoading}
+              onClick={() => setError("Google sign-in isn't available yet. Please use your email and password for now.")}
+            >
+              <GoogleLogo />
+              {isLogin ? "Continue with Google" : "Sign up with Google"}
+            </Button>
+          ) : (
             <GoogleSignInButton
               disabled={isLoading}
               onCredential={async (credential) => {
@@ -368,8 +380,8 @@ export default function AuthPage() {
                 }
               }}
             />
-          </div>
-        )}
+          )}
+        </div>
 
         <div className="mt-4">
           <Button
